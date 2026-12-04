@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables & secrets (NEVER commit tokens)
+.env
+.env.local
+.env.*.local
+
+# OS & Editor files
+.DS_Store
+*.log
+coverage/

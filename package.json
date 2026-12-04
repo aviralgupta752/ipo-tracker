@@ -1,0 +1,39 @@
+{
+  "name": "ipo-tracker",
+  "version": "1.0.0",
+  "description": "Quantitative Indian Mainboard IPO Tracker with Fundamental + Lottery EV Scoring, Slack Bot Alerts, and Android Push Notifications (ntfy.sh)",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsx src/index.ts",
+    "scan": "tsx src/index.ts --scan",
+    "dry-run": "tsx src/index.ts --dry-run",
+    "test-notify": "tsx src/index.ts --test-notify",
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "ipo",
+    "india",
+    "nse",
+    "bse",
+    "gmp",
+    "fundamental-analysis",
+    "slack-bot",
+    "android-notifications",
+    "ntfy"
+  ],
+  "author": "aviralgupta752",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
