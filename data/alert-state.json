@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2026-12-04T10:24:59.207Z",
+  "records": {
+    "monomark-engineering-ipo": {
+      "ipoId": "monomark-engineering-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "BLOCKBUSTER_LOTTERY_AND_HOLD",
+      "lastAlertDate": "2026-12-04"
+    },
+    "swara-baby-produts-ipo": {
+      "ipoId": "swara-baby-produts-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-04"
+    }
+  }
+}
