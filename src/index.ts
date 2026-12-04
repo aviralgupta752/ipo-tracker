@@ -80,13 +80,28 @@ async function main(): Promise<void> {
 
   const state = loadAlertState();
   const candidatesForAlert = evaluatedList.filter((ev) => {
-    if (config.alertMode === 'ALL' || forceAll) return true;
-    const isActionableStatus = ['CLOSING_TODAY', 'OPEN', 'UPCOMING'].includes(ev.ipo.status);
     const meetsScore =
       ev.fundamentalGemScore >= config.minAlertScore ||
       ev.listingLotteryScore >= config.minAlertScore;
-    const isWorthwhileTier = ev.convictionTier !== 'AVOID';
-    return isActionableStatus && meetsScore && isWorthwhileTier && shouldAlertForIPO(ev, state);
+    const isActionableBuyTier =
+      ev.convictionTier === 'BLOCKBUSTER_LOTTERY_AND_HOLD' ||
+      ev.convictionTier === 'HIGH_CONVICTION_GEM' ||
+      ev.convictionTier === 'PURE_LISTING_LOTTERY';
+
+    if (config.alertMode === 'ALL') {
+      return isActionableBuyTier && meetsScore;
+    }
+
+    const matchesStatusWindow =
+      config.alertMode === 'OPEN_AND_CLOSING'
+        ? ev.ipo.status === 'CLOSING_TODAY' || ev.ipo.status === 'OPEN'
+        : ev.ipo.status === 'CLOSING_TODAY';
+
+    if (!matchesStatusWindow || !meetsScore || !isActionableBuyTier) {
+      return false;
+    }
+
+    return forceAll ? true : shouldAlertForIPO(ev, state);
   });
 
   if (isDryRun) {

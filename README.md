@@ -56,12 +56,21 @@ Designed for popular, high-demand IPOs worth firing a lottery ticket at on Day 2
 
 ---
 
-## 📱 Android Direct Push Notifications (`ntfy.sh`)
+## 📱 Android Direct Push Notifications (`ntfy.sh`) — Closing Day Actionable Only
 
-Alerts are pushed directly to your Android phone via **[ntfy.sh](https://ntfy.sh)** with **High Priority / Urgent vibration** on IPO Closing Day and **one-tap action buttons** (*"Open on Groww"*, *"Chittorgarh"*, *"Live GMP"*) in your Android notification drawer:
-1. Install the free **[ntfy](https://play.google.com/store/apps/details?id=io.heckel.ntfy)** app on your Android phone from Google Play.
-2. Open the app, tap `+`, and subscribe to `aviral-ipo-alpha-9482` (or override via `NTFY_TOPIC`).
-3. Whenever an actionable IPO is found, your Android phone receives an instant push notification with action buttons!
+By default (`ALERT_MODE=CLOSING_TODAY_ONLY`), alerts are sent **strictly on the IPO Closing Day (`CLOSING_TODAY`)** and **only** for actionable buy tiers (`BLOCKBUSTER_LOTTERY_AND_HOLD`, `HIGH_CONVICTION_GEM`, or `PURE_LISTING_LOTTERY`). Why?
+- Institutional **QIB buyers** always place their bids on the final day (between 11:00 AM and 2:00 PM IST).
+- Alerting only on Closing Day prevents "Upcoming/Day-1" notification noise and gives you the **final QIB subscription, real allotment probability, and live GMP** right before the **3:50 PM (HNI) / 4:50 PM (UPI Retail) cut-off**.
+
+Notifications use **rich Markdown (`Markdown: yes`)** with the most important decision metrics at the very top:
+1. **Verdict & Cut-Off Timer**
+2. **Allotment Probability %**, **Lot Cost (₹)**, **Expected Listing Gain (₹ & %)**, and **12M Fundamental Target Upside (%)**
+3. **Action Playbook** (Multi-PAN lottery strategy vs. confirmed allotment strategy)
+4. **Final-Day Numbers** (QIB/NII/Retail subscription, P/E, Fresh Issue %, 3Y Revenue & PAT CAGR)
+5. **One-Tap Action Buttons**: *"Apply on Groww"*, *"Chittorgarh"*
+
+### Deterministic Quantitative Engine (Zero LLM Hallucinations on CI)
+The scoring engine (`src/analyzer/scoringEngine.ts`) is **100% deterministic math**—it does **not** call an LLM or require any OpenAI/Anthropic API keys on CI. Every score (`0–100`), CAGR, PAT margin expansion (bps), and lottery allotment probability ($P = \min(100\%, \frac{100\%}{\text{RetailSub}})$) is computed deterministically from live Groww RHP financials, Chittorgarh Fresh/OFS data, and InvestorGain GMP/P/E feeds.
 
 ---
 

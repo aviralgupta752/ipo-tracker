@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       force_alert:
-        description: 'Force send alert for all evaluated IPOs regardless of state'
+        description: 'Force send alert for closing-today actionable IPOs even if already alerted today'
         required: false
         default: 'false'
         type: choice
@@ -45,12 +45,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run Unit Tests & Typecheck
+        run: npm run typecheck && npm test
+
       - name: Run IPO Quantitative Scanner & Dispatch Android ntfy Alerts
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'aviral-ipo-alpha-9482' }}
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
           IPO_SEGMENT: ${{ inputs.ipo_segment || 'MAINBOARD' }}
           MIN_ALERT_SCORE: ${{ vars.MIN_ALERT_SCORE || '60' }}
+          ALERT_MODE: 'CLOSING_TODAY_ONLY'
         run: |
           if [ "${{ inputs.force_alert }}" = "true" ]; then
             npx tsx src/index.ts --force-alert

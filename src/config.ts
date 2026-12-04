@@ -8,7 +8,7 @@ export interface TrackerConfig {
   ntfyToken: string | null;
   ipoSegment: 'MAINBOARD' | 'ALL';
   minAlertScore: number;
-  alertMode: 'ACTIONABLE' | 'ALL';
+  alertMode: 'CLOSING_TODAY_ONLY' | 'OPEN_AND_CLOSING' | 'ALL';
 }
 
 function sanitizeOptionalString(val: string | undefined, maxLength = 256): string | null {
@@ -26,9 +26,13 @@ export function loadConfig(overrides?: Partial<TrackerConfig>): TrackerConfig {
   const ipoSegment: 'MAINBOARD' | 'ALL' =
     rawSegment === 'ALL' ? 'ALL' : 'MAINBOARD';
 
-  const rawAlertMode = (process.env.ALERT_MODE || 'ACTIONABLE').trim().toUpperCase();
-  const alertMode: 'ACTIONABLE' | 'ALL' =
-    rawAlertMode === 'ALL' ? 'ALL' : 'ACTIONABLE';
+  const rawAlertMode = (process.env.ALERT_MODE || 'CLOSING_TODAY_ONLY').trim().toUpperCase();
+  const alertMode: TrackerConfig['alertMode'] =
+    rawAlertMode === 'ALL'
+      ? 'ALL'
+      : rawAlertMode === 'OPEN_AND_CLOSING'
+        ? 'OPEN_AND_CLOSING'
+        : 'CLOSING_TODAY_ONLY';
 
   const parsedMinScore = Number(process.env.MIN_ALERT_SCORE ?? '60');
   const minAlertScore =
