@@ -162,7 +162,32 @@ export async function sendSlackAlert(
     )
     .join('\n');
 
-  // Prefer SLACK_BOT_TOKEN + SLACK_CHANNEL_ID
+  // Primary: SLACK_WEBHOOK_URL (Incoming Webhook)
+  if (config.slackWebhookUrl) {
+    try {
+      const res = await fetch(config.slackWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: fallbackText,
+          blocks: allBlocks.slice(0, 50),
+        }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!res.ok) {
+        return { sent: false, channel: 'slack-webhook', error: `HTTP ${res.status}` };
+      }
+      return { sent: true, channel: 'slack-webhook' };
+    } catch (err) {
+      return {
+        sent: false,
+        channel: 'slack-webhook',
+        error: err instanceof Error ? err.message : 'Unknown error',
+      };
+    }
+  }
+
+  // Fallback: SLACK_BOT_TOKEN + SLACK_CHANNEL_ID
   if (config.slackBotToken && config.slackChannelId) {
     try {
       const res = await fetch('https://slack.com/api/chat.postMessage', {
@@ -198,34 +223,9 @@ export async function sendSlackAlert(
     }
   }
 
-  // Fallback to SLACK_WEBHOOK_URL if provided
-  if (config.slackWebhookUrl) {
-    try {
-      const res = await fetch(config.slackWebhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: fallbackText,
-          blocks: allBlocks.slice(0, 50),
-        }),
-        signal: AbortSignal.timeout(12_000),
-      });
-      if (!res.ok) {
-        return { sent: false, channel: 'slack-webhook', error: `HTTP ${res.status}` };
-      }
-      return { sent: true, channel: 'slack-webhook' };
-    } catch (err) {
-      return {
-        sent: false,
-        channel: 'slack-webhook',
-        error: err instanceof Error ? err.message : 'Unknown error',
-      };
-    }
-  }
-
   return {
     sent: false,
     channel: 'none',
-    error: 'SLACK_BOT_TOKEN/SLACK_CHANNEL_ID (or SLACK_WEBHOOK_URL) not configured',
+    error: 'SLACK_WEBHOOK_URL (or SLACK_BOT_TOKEN + SLACK_CHANNEL_ID) not configured',
   };
 }

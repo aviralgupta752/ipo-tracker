@@ -18,11 +18,39 @@ export interface TrackerConfig {
 function sanitizeOptionalString(val: string | undefined, maxLength = 256): string | null {
   if (!val) return null;
   const trimmed = val.trim();
-  if (!trimmed || trimmed.startsWith('xoxb-your-')) return null;
+  if (
+    !trimmed ||
+    trimmed.startsWith('xoxb-your-') ||
+    trimmed.includes('hooks.slack.com/services/T00000000/')
+  ) {
+    return null;
+  }
   if (trimmed.length > maxLength) {
     throw new Error(`Configuration value exceeds maximum allowed length (${maxLength}).`);
   }
   return trimmed;
+}
+
+function validateSlackWebhookUrl(raw: string | undefined): string | null {
+  const sanitized = sanitizeOptionalString(raw, 512);
+  if (!sanitized) return null;
+  try {
+    const parsed = new URL(sanitized);
+    if (
+      parsed.protocol !== 'https:' ||
+      parsed.hostname !== 'hooks.slack.com' ||
+      !parsed.pathname.startsWith('/services/')
+    ) {
+      throw new Error('SLACK_WEBHOOK_URL must be a valid https://hooks.slack.com/services/... URL');
+    }
+    return sanitized;
+  } catch (err) {
+    throw new Error(
+      err instanceof Error
+        ? err.message
+        : 'SLACK_WEBHOOK_URL must be a valid https://hooks.slack.com/services/... URL'
+    );
+  }
 }
 
 export function loadConfig(overrides?: Partial<TrackerConfig>): TrackerConfig {
@@ -53,10 +81,10 @@ export function loadConfig(overrides?: Partial<TrackerConfig>): TrackerConfig {
   }
 
   return {
+    slackWebhookUrl: validateSlackWebhookUrl(process.env.SLACK_WEBHOOK_URL),
     slackBotToken: sanitizeOptionalString(process.env.SLACK_BOT_TOKEN, 256),
     slackChannelId: sanitizeOptionalString(process.env.SLACK_CHANNEL_ID, 64),
     slackMentionUserId: sanitizeOptionalString(process.env.SLACK_MENTION_USER_ID, 64),
-    slackWebhookUrl: sanitizeOptionalString(process.env.SLACK_WEBHOOK_URL, 512),
     ntfyTopic: sanitizeOptionalString(process.env.NTFY_TOPIC, 128),
     ntfyServer,
     ntfyToken: sanitizeOptionalString(process.env.NTFY_TOKEN, 256),
