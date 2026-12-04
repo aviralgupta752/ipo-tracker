@@ -1,6 +1,6 @@
 # 🚀 IPO Alpha Tracker (Beat the Lottery + Listing Pop Engine)
 
-A quantitative **Indian Mainboard IPO Tracker** built in TypeScript that goes beyond superficial Grey Market Premium (GMP) hype to uncover **high-allotment, fundamentally mispriced IPOs** as well as **high-Expected-Value (EV) listing lotteries**—delivering real-time alerts to **Slack** and your **Android phone**.
+A quantitative **Indian Mainboard IPO Tracker** built in TypeScript that goes beyond superficial Grey Market Premium (GMP) hype to uncover **high-allotment, fundamentally mispriced IPOs** as well as **high-Expected-Value (EV) listing lotteries**—delivering real-time push notifications directly to your **Android phone via `ntfy.sh`**.
 
 ---
 
@@ -56,22 +56,12 @@ Designed for popular, high-demand IPOs worth firing a lottery ticket at on Day 2
 
 ---
 
-## 📱 How to Get Alerts on Your Android Phone
+## 📱 Android Direct Push Notifications (`ntfy.sh`)
 
-You have **two ways** to receive rich mobile notifications on your Android phone (you can use either or both):
-
-### Option A: Slack Android App (Uses your `SLACK_WEBHOOK_URL`)
-1. Install the **Slack** app on your Android phone and sign in to your workspace.
-2. Create an Incoming Webhook at [api.slack.com/apps](https://api.slack.com/apps) → **Incoming Webhooks** → **Add New Webhook to Workspace** → choose your channel (e.g., `#ipo-alerts`).
-3. Copy your `https://hooks.slack.com/services/...` URL into `SLACK_WEBHOOK_URL` (in `.env` locally or in GitHub Actions Secrets).
-4. **Pro Tip for Guaranteed Android Lockscreen Push**: Set `SLACK_MENTION_USER_ID=U0123456789` (your Slack Member ID, found under your Slack Profile → `⋮` → *Copy member ID*). Every high-conviction alert will `<@mention>` you in the webhook payload so Slack immediately pushes a notification to your Android phone even if channel notifications are set to *"Mentions only"*.
-
-### Option B: Direct Android Push via `ntfy.sh` (Free, Open-Source, 60-Second Setup)
-Want dedicated Android notifications with **High Priority / Urgent vibration** on IPO Closing Day and **one-tap buttons** (*"Open on Groww"*, *"Chittorgarh"*) in your Android notification drawer?
+Alerts are pushed directly to your Android phone via **[ntfy.sh](https://ntfy.sh)** with **High Priority / Urgent vibration** on IPO Closing Day and **one-tap action buttons** (*"Open on Groww"*, *"Chittorgarh"*, *"Live GMP"*) in your Android notification drawer:
 1. Install the free **[ntfy](https://play.google.com/store/apps/details?id=io.heckel.ntfy)** app on your Android phone from Google Play.
-2. Open the app, tap `+`, and subscribe to a unique secret topic name (e.g. `aviral-ipo-alpha-9482`).
-3. Set `NTFY_TOPIC=aviral-ipo-alpha-9482` in your `.env` or GitHub Actions Repository Secrets.
-4. Whenever an actionable IPO is found (especially `CLOSING_TODAY`), your Android phone receives an instant push notification with action buttons!
+2. Open the app, tap `+`, and subscribe to `aviral-ipo-alpha-84920` (or override via `NTFY_TOPIC`).
+3. Whenever an actionable IPO is found, your Android phone receives an instant push notification with action buttons!
 
 ---
 
@@ -81,17 +71,13 @@ Want dedicated Android notifications with **High Priority / Urgent vibration** o
 # 1. Install dependencies
 npm install
 
-# 2. Configure environment variables
-cp .env.example .env
-# Edit .env and add your SLACK_WEBHOOK_URL (and optional NTFY_TOPIC)
-
-# 3. Run a live scan in dry-run mode (prints full quantitative scorecards in terminal)
+# 2. Run a live scan in dry-run mode (prints full quantitative scorecards in terminal)
 npm run scan
 
-# 4. Run and dispatch live alerts to Slack + Android
+# 3. Run and dispatch live alerts to your Android phone (ntfy.sh/aviral-ipo-alpha-84920)
 npm start
 
-# 5. Force send an alert right now for testing your Slack token / Android phone
+# 4. Force send all evaluated alerts right now to your Android phone
 npx tsx src/index.ts --force-alert
 ```
 
@@ -103,8 +89,4 @@ This repo includes [`.github/workflows/ipo-tracker.yml`](.github/workflows/ipo-t
 - **10:15 AM IST** (Morning IPO Open & GMP check)
 - **01:45 PM IST** (Crucial Final-Day QIB Subscription check right before the **3:50 PM HNI / 4:50 PM Retail UPI cut-off**)
 
-### Add Your Secrets in GitHub:
-Go to **Settings → Secrets and variables → Actions → New repository secret** in your GitHub repo and add:
-- `SLACK_WEBHOOK_URL`: Your `https://hooks.slack.com/services/...` Incoming Webhook URL
-- `SLACK_MENTION_USER_ID`: *(Optional)* Your Slack Member ID (e.g., `U0123456789`) for guaranteed mobile push
-- `NTFY_TOPIC`: *(Optional)* Your secret `ntfy.sh` topic name for direct Android push notifications
+It is pre-configured to push to `aviral-ipo-alpha-84920` (and can optionally be overridden with the `NTFY_TOPIC` repository secret).

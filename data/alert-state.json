@@ -1,0 +1,59 @@
+{
+  "updatedAt": "2026-12-04T10:10:23.925Z",
+  "records": {
+    "monomark-engineering-ipo": {
+      "ipoId": "monomark-engineering-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "BLOCKBUSTER_LOTTERY_AND_HOLD",
+      "lastAlertDate": "2026-12-04"
+    },
+    "swara-baby-produts-ipo": {
+      "ipoId": "swara-baby-produts-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-04"
+    },
+    "tmc-transformers-india-ipo": {
+      "ipoId": "tmc-transformers-india-ipo",
+      "lastStatus": "OPEN",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-04"
+    },
+    "integris-medtech-ipo": {
+      "ipoId": "integris-medtech-ipo",
+      "lastStatus": "OPEN",
+      "lastTier": "WATCHLIST_WAIT_DAY3",
+      "lastAlertDate": "2026-12-04"
+    },
+    "encube-ethicals-ipo": {
+      "ipoId": "encube-ethicals-ipo",
+      "lastStatus": "OPEN",
+      "lastTier": "WATCHLIST_WAIT_DAY3",
+      "lastAlertDate": "2026-12-04"
+    },
+    "veritas-finance-ipo": {
+      "ipoId": "veritas-finance-ipo",
+      "lastStatus": "UPCOMING",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-04"
+    },
+    "incred-holdings-ipo": {
+      "ipoId": "incred-holdings-ipo",
+      "lastStatus": "UPCOMING",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-04"
+    },
+    "gujarat-victory-forging-ipo": {
+      "ipoId": "gujarat-victory-forging-ipo",
+      "lastStatus": "UPCOMING",
+      "lastTier": "WATCHLIST_WAIT_DAY3",
+      "lastAlertDate": "2026-12-04"
+    },
+    "milestone-gears-ipo": {
+      "ipoId": "milestone-gears-ipo",
+      "lastStatus": "UPCOMING",
+      "lastTier": "WATCHLIST_WAIT_DAY3",
+      "lastAlertDate": "2026-12-04"
+    }
+  }
+}

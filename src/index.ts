@@ -1,7 +1,6 @@
 import { evaluateIPO } from './analyzer/scoringEngine.js';
 import { loadConfig } from './config.js';
 import { sendAndroidNtfyAlert } from './notifiers/ntfyNotifier.js';
-import { sendSlackAlert } from './notifiers/slackNotifier.js';
 import { fetchAllEnrichedIPOs } from './services/dataAggregator.js';
 import {
   loadAlertState,
@@ -92,7 +91,7 @@ async function main(): Promise<void> {
 
   if (isDryRun) {
     console.log(
-      `🧪 Dry-run mode active: ${candidatesForAlert.length} IPO(s) qualified for Slack & Android alerts (no external notifications sent).`
+      `🧪 Dry-run mode active: ${candidatesForAlert.length} IPO(s) qualified for Android ntfy alerts (no external notifications sent).`
     );
     return;
   }
@@ -103,29 +102,17 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `🚀 Dispatching alerts for ${candidatesForAlert.length} high-conviction IPO(s)...`
+    `🚀 Dispatching Android ntfy alerts for ${candidatesForAlert.length} high-conviction IPO(s) to topic "${config.ntfyTopic}"...`
   );
 
-  const [slackRes, ntfyRes] = await Promise.all([
-    sendSlackAlert(candidatesForAlert, config),
-    sendAndroidNtfyAlert(candidatesForAlert, config),
-  ]);
-
-  if (slackRes.sent) {
-    console.log(`✅ Slack alert sent via ${slackRes.channel}.`);
-  } else {
-    console.log(`ℹ️ Slack alert skipped/failed: ${slackRes.error}`);
-  }
+  const ntfyRes = await sendAndroidNtfyAlert(candidatesForAlert, config);
 
   if (ntfyRes.sent) {
     console.log(`📱 Android ntfy push notification sent (${ntfyRes.count} alert(s)).`);
-  } else if (config.ntfyTopic) {
-    console.log(`ℹ️ Android ntfy push failed: ${ntfyRes.error}`);
-  }
-
-  if (slackRes.sent || ntfyRes.sent) {
     recordAlertSent(candidatesForAlert, state);
     saveAlertState(state);
+  } else {
+    console.log(`ℹ️ Android ntfy push failed: ${ntfyRes.error}`);
   }
 }
 

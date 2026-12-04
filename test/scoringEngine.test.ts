@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { evaluateIPO } from '../src/analyzer/scoringEngine.js';
-import { buildSlackBlocksForIPO } from '../src/notifiers/slackNotifier.js';
 import { parseGrowwFinancials } from '../src/services/growwClient.js';
 import { EnrichedIPO } from '../src/types/ipo.js';
 
@@ -160,13 +159,4 @@ test('parseGrowwFinancials computes Revenue CAGR, PAT CAGR, and PAT Margin accur
   assert.ok(parsed.revenueCagrPct !== null && parsed.revenueCagrPct > 19 && parsed.revenueCagrPct < 21);
   assert.ok(parsed.patCagrPct !== null && parsed.patCagrPct > 31 && parsed.patCagrPct < 33);
   assert.ok(parsed.latestPatMarginPct !== null && parsed.latestPatMarginPct > 4.5);
-});
-
-test('buildSlackBlocksForIPO formats valid Slack Block Kit blocks with mention', () => {
-  const evaluated = evaluateIPO(createMockIPO());
-  const blocks = buildSlackBlocksForIPO(evaluated, 'U0123456789');
-  assert.ok(Array.isArray(blocks) && blocks.length >= 4);
-  const serialized = JSON.stringify(blocks);
-  assert.ok(serialized.includes('<@U0123456789>'));
-  assert.ok(serialized.includes('Veritas Finance Ltd'));
 });

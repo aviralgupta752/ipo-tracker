@@ -3,11 +3,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export interface TrackerConfig {
-  slackBotToken: string | null;
-  slackChannelId: string | null;
-  slackMentionUserId: string | null;
-  slackWebhookUrl: string | null;
-  ntfyTopic: string | null;
+  ntfyTopic: string;
   ntfyServer: string;
   ntfyToken: string | null;
   ipoSegment: 'MAINBOARD' | 'ALL';
@@ -18,39 +14,11 @@ export interface TrackerConfig {
 function sanitizeOptionalString(val: string | undefined, maxLength = 256): string | null {
   if (!val) return null;
   const trimmed = val.trim();
-  if (
-    !trimmed ||
-    trimmed.startsWith('xoxb-your-') ||
-    trimmed.includes('hooks.slack.com/services/T00000000/')
-  ) {
-    return null;
-  }
+  if (!trimmed) return null;
   if (trimmed.length > maxLength) {
     throw new Error(`Configuration value exceeds maximum allowed length (${maxLength}).`);
   }
   return trimmed;
-}
-
-function validateSlackWebhookUrl(raw: string | undefined): string | null {
-  const sanitized = sanitizeOptionalString(raw, 512);
-  if (!sanitized) return null;
-  try {
-    const parsed = new URL(sanitized);
-    if (
-      parsed.protocol !== 'https:' ||
-      parsed.hostname !== 'hooks.slack.com' ||
-      !parsed.pathname.startsWith('/services/')
-    ) {
-      throw new Error('SLACK_WEBHOOK_URL must be a valid https://hooks.slack.com/services/... URL');
-    }
-    return sanitized;
-  } catch (err) {
-    throw new Error(
-      err instanceof Error
-        ? err.message
-        : 'SLACK_WEBHOOK_URL must be a valid https://hooks.slack.com/services/... URL'
-    );
-  }
 }
 
 export function loadConfig(overrides?: Partial<TrackerConfig>): TrackerConfig {
@@ -80,12 +48,15 @@ export function loadConfig(overrides?: Partial<TrackerConfig>): TrackerConfig {
     ntfyServer = 'https://ntfy.sh';
   }
 
+  const ntfyTopic =
+    sanitizeOptionalString(process.env.NTFY_TOPIC, 128) || 'aviral-ipo-alpha-84920';
+
+  if (!/^[a-zA-Z0-9_-]{3,128}$/.test(ntfyTopic)) {
+    throw new Error('Invalid NTFY_TOPIC format (use 3-128 alphanumeric, dash, or underscore characters)');
+  }
+
   return {
-    slackWebhookUrl: validateSlackWebhookUrl(process.env.SLACK_WEBHOOK_URL),
-    slackBotToken: sanitizeOptionalString(process.env.SLACK_BOT_TOKEN, 256),
-    slackChannelId: sanitizeOptionalString(process.env.SLACK_CHANNEL_ID, 64),
-    slackMentionUserId: sanitizeOptionalString(process.env.SLACK_MENTION_USER_ID, 64),
-    ntfyTopic: sanitizeOptionalString(process.env.NTFY_TOPIC, 128),
+    ntfyTopic,
     ntfyServer,
     ntfyToken: sanitizeOptionalString(process.env.NTFY_TOKEN, 256),
     ipoSegment,
