@@ -60,7 +60,7 @@ Designed for popular, high-demand IPOs worth firing a lottery ticket at on Day 2
 
 Alerts are pushed directly to your Android phone via **[ntfy.sh](https://ntfy.sh)** with **High Priority / Urgent vibration** on IPO Closing Day and **one-tap action buttons** (*"Open on Groww"*, *"Chittorgarh"*, *"Live GMP"*) in your Android notification drawer:
 1. Install the free **[ntfy](https://play.google.com/store/apps/details?id=io.heckel.ntfy)** app on your Android phone from Google Play.
-2. Open the app, tap `+`, and subscribe to `aviral-ipo-alpha-84920` (or override via `NTFY_TOPIC`).
+2. Open the app, tap `+`, and subscribe to `aviral-ipo-alpha-8492` (or override via `NTFY_TOPIC`).
 3. Whenever an actionable IPO is found, your Android phone receives an instant push notification with action buttons!
 
 ---
@@ -74,7 +74,7 @@ npm install
 # 2. Run a live scan in dry-run mode (prints full quantitative scorecards in terminal)
 npm run scan
 
-# 3. Run and dispatch live alerts to your Android phone (ntfy.sh/aviral-ipo-alpha-84920)
+# 3. Run and dispatch live alerts to your Android phone (ntfy.sh/aviral-ipo-alpha-8492)
 npm start
 
 # 4. Force send all evaluated alerts right now to your Android phone
@@ -89,4 +89,4 @@ This repo includes [`.github/workflows/ipo-tracker.yml`](.github/workflows/ipo-t
 - **10:15 AM IST** (Morning IPO Open & GMP check)
 - **01:45 PM IST** (Crucial Final-Day QIB Subscription check right before the **3:50 PM HNI / 4:50 PM Retail UPI cut-off**)
 
-It is pre-configured to push to `aviral-ipo-alpha-84920` (and can optionally be overridden with the `NTFY_TOPIC` repository secret).
+It is pre-configured to push to `aviral-ipo-alpha-8492` (and can optionally be overridden with the `NTFY_TOPIC` repository secret).

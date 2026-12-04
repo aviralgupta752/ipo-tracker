@@ -49,7 +49,7 @@ export function loadConfig(overrides?: Partial<TrackerConfig>): TrackerConfig {
   }
 
   const ntfyTopic =
-    sanitizeOptionalString(process.env.NTFY_TOPIC, 128) || 'aviral-ipo-alpha-84920';
+    sanitizeOptionalString(process.env.NTFY_TOPIC, 128) || 'aviral-ipo-alpha-8492';
 
   if (!/^[a-zA-Z0-9_-]{3,128}$/.test(ntfyTopic)) {
     throw new Error('Invalid NTFY_TOPIC format (use 3-128 alphanumeric, dash, or underscore characters)');
