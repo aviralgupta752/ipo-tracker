@@ -47,7 +47,7 @@ jobs:
 
       - name: Run IPO Quantitative Scanner & Dispatch Android ntfy Alerts
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'aviral-ipo-alpha-8492' }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'aviral-ipo-alpha-9482' }}
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
           IPO_SEGMENT: ${{ inputs.ipo_segment || 'MAINBOARD' }}
           MIN_ALERT_SCORE: ${{ vars.MIN_ALERT_SCORE || '60' }}
