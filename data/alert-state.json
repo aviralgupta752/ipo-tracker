@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T10:24:59.207Z",
+  "updatedAt": "2026-12-11T01:34:15.929Z",
   "records": {
     "monomark-engineering-ipo": {
       "ipoId": "monomark-engineering-ipo",
@@ -12,6 +12,18 @@
       "lastStatus": "CLOSING_TODAY",
       "lastTier": "HIGH_CONVICTION_GEM",
       "lastAlertDate": "2026-12-04"
+    },
+    "incred-holdings-ipo": {
+      "ipoId": "incred-holdings-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-11"
+    },
+    "veritas-finance-ipo": {
+      "ipoId": "veritas-finance-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-11"
     }
   }
 }
