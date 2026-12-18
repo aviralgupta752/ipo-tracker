@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T05:07:48.787Z",
+  "updatedAt": "2026-12-18T10:49:35.230Z",
   "records": {
     "monomark-engineering-ipo": {
       "ipoId": "monomark-engineering-ipo",
@@ -36,6 +36,18 @@
       "lastStatus": "CLOSING_TODAY",
       "lastTier": "HIGH_CONVICTION_GEM",
       "lastAlertDate": "2026-12-15"
+    },
+    "svatantra-microfin-ipo": {
+      "ipoId": "svatantra-microfin-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-18"
+    },
+    "sillverton-industries-ipo": {
+      "ipoId": "sillverton-industries-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-18"
     }
   }
 }
