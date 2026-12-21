@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T10:49:35.230Z",
+  "updatedAt": "2026-12-21T12:23:02.883Z",
   "records": {
     "monomark-engineering-ipo": {
       "ipoId": "monomark-engineering-ipo",
@@ -48,6 +48,24 @@
       "lastStatus": "CLOSING_TODAY",
       "lastTier": "HIGH_CONVICTION_GEM",
       "lastAlertDate": "2026-12-18"
+    },
+    "ujin-pharma-ipo": {
+      "ipoId": "ujin-pharma-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-21"
+    },
+    "carlsberg-india-ipo": {
+      "ipoId": "carlsberg-india-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "PURE_LISTING_LOTTERY",
+      "lastAlertDate": "2026-12-21"
+    },
+    "hotel-polo-towers-ipo": {
+      "ipoId": "hotel-polo-towers-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "HIGH_CONVICTION_GEM",
+      "lastAlertDate": "2026-12-21"
     }
   }
 }
