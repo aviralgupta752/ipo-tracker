@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T12:23:02.883Z",
+  "updatedAt": "2026-12-22T12:08:54.814Z",
   "records": {
     "monomark-engineering-ipo": {
       "ipoId": "monomark-engineering-ipo",
@@ -66,6 +66,12 @@
       "lastStatus": "CLOSING_TODAY",
       "lastTier": "HIGH_CONVICTION_GEM",
       "lastAlertDate": "2026-12-21"
+    },
+    "anjali-labtech-ipo": {
+      "ipoId": "anjali-labtech-ipo",
+      "lastStatus": "CLOSING_TODAY",
+      "lastTier": "BLOCKBUSTER_LOTTERY_AND_HOLD",
+      "lastAlertDate": "2026-12-22"
     }
   }
 }
