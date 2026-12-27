@@ -15,6 +15,7 @@ export async function sendAndroidNtfyAlert(
   }
 
   let sentCount = 0;
+  let lastError: string | undefined;
   const endpoint = `${config.ntfyServer.replace(/\/$/, '')}/${encodeURIComponent(config.ntfyTopic)}`;
 
   for (const item of evaluatedList) {
@@ -107,11 +108,150 @@ export async function sendAndroidNtfyAlert(
       });
       if (res.ok) {
         sentCount++;
+      } else {
+        lastError = `ntfy responded HTTP ${res.status} for ${ipo.companyName}`;
       }
-    } catch {
+    } catch (err) {
       // Continue sending remaining alerts
+      lastError = `ntfy request failed for ${ipo.companyName}: ${err instanceof Error ? err.message : err}`;
     }
   }
 
-  return { sent: sentCount > 0, count: sentCount };
+  return { sent: sentCount > 0, count: sentCount, error: lastError };
+}
+
+export interface HeartbeatSummary {
+  istDate: string;
+  istTime: string;
+  evaluated: EvaluatedIPO[];
+  /** True when every data feed came back empty (likely blocked / changed). */
+  feedsEmpty: boolean;
+  isTest?: boolean;
+}
+
+const TIER_SHORT: Record<EvaluatedIPO['convictionTier'], string> = {
+  BLOCKBUSTER_LOTTERY_AND_HOLD: 'Blockbuster',
+  HIGH_CONVICTION_GEM: 'Gem',
+  PURE_LISTING_LOTTERY: 'Listing flip',
+  WATCHLIST_WAIT_DAY3: 'Watchlist',
+  AVOID: 'Avoid',
+};
+
+/**
+ * "Tracker is alive" push, sent when a run finds nothing worth acting on,
+ * so silence on the phone always means something is broken.
+ */
+export async function sendNtfyHeartbeat(
+  summary: HeartbeatSummary,
+  config: TrackerConfig
+): Promise<{ sent: boolean; error?: string }> {
+  const endpoint = `${config.ntfyServer.replace(/\/$/, '')}/${encodeURIComponent(config.ntfyTopic)}`;
+  const { evaluated, feedsEmpty } = summary;
+
+  const count = (status: string) => evaluated.filter((e) => e.ipo.status === status).length;
+  const active = evaluated.filter(
+    (e) => e.ipo.status === 'CLOSING_TODAY' || e.ipo.status === 'OPEN'
+  );
+
+  let title: string;
+  const bodyLines: string[] = [];
+
+  if (feedsEmpty) {
+    title = 'IPO Tracker WARNING: no data from feeds';
+    bodyLines.push(
+      `⚠️ Run at ${summary.istTime} IST got **0 IPOs** from Groww, Chittorgarh and InvestorGain.`,
+      'A source may be blocking the runner or have changed its format. Check the GitHub Actions log.'
+    );
+  } else {
+    title = summary.isTest
+      ? 'IPO Tracker test: notifications work'
+      : 'IPO Tracker OK: nothing to apply for today';
+    bodyLines.push(
+      `✅ Scanned **${evaluated.length}** IPO(s) at ${summary.istTime} IST. No actionable IPO closes today.`,
+      `Closing today: ${count('CLOSING_TODAY')} | Open: ${count('OPEN')} | Upcoming: ${count('UPCOMING')}`
+    );
+    if (active.length > 0) {
+      bodyLines.push('', '**Open now:**');
+      for (const e of active.slice(0, 6)) {
+        bodyLines.push(
+          `• ${e.ipo.companyName}: ${TIER_SHORT[e.convictionTier]} (Gem ${e.fundamentalGemScore} / Lottery ${e.listingLotteryScore}), closes ${e.ipo.closeDate ?? 'TBA'}`
+        );
+      }
+    }
+  }
+
+  const headers: Record<string, string> = {
+    Title: title,
+    Priority: feedsEmpty ? 'default' : 'low',
+    Tags: feedsEmpty ? 'warning' : 'white_check_mark',
+    Markdown: 'yes',
+  };
+  if (config.ntfyToken) {
+    headers['Authorization'] = `Bearer ${config.ntfyToken}`;
+  }
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: bodyLines.join('\n'),
+      signal: AbortSignal.timeout(10_000),
+    });
+    return res.ok ? { sent: true } : { sent: false, error: `ntfy responded HTTP ${res.status}` };
+  } catch (err) {
+    return { sent: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/** Why an IPO closing today is NOT worth applying to, in one short line. */
+function skipReason(e: EvaluatedIPO): string {
+  const reasons = [...e.redFlags];
+  if (reasons.length === 0) {
+    const weakest = [...e.fundamentalBreakdown].sort(
+      (a, b) => a.score / a.maxScore - b.score / b.maxScore
+    )[0];
+    if (weakest) reasons.push(`Weak ${weakest.parameter} (${weakest.valueDisplay})`);
+  }
+  if (reasons.length === 0) reasons.push('Scores below apply thresholds');
+  return reasons.slice(0, 3).join('; ');
+}
+
+/**
+ * "Do NOT apply" digest: IPOs closing today that failed the apply criteria,
+ * with the reasons, so a missing alert is explained rather than ambiguous.
+ */
+export async function sendNtfySkipDigest(
+  skips: EvaluatedIPO[],
+  istTime: string,
+  config: TrackerConfig
+): Promise<{ sent: boolean; error?: string }> {
+  const endpoint = `${config.ntfyServer.replace(/\/$/, '')}/${encodeURIComponent(config.ntfyTopic)}`;
+  const bodyLines: string[] = [`Checked at ${istTime} IST. These close today but did **not** pass the apply filter:`, ''];
+  for (const e of skips.slice(0, 8)) {
+    const { ipo, lotteryEv } = e;
+    bodyLines.push(
+      `🚫 **${ipo.companyName}** — ${TIER_SHORT[e.convictionTier]} (Gem ${e.fundamentalGemScore} / Lottery ${e.listingLotteryScore})`,
+      `• Why skip: ${skipReason(e)}`,
+      `• GMP ${ipo.sentiment.gmpPct ?? 0}% | Retail ${ipo.subscription.retail ?? '-'}x (~${lotteryEv.retailAllotmentProbabilityPct}% odds) | P/E ${ipo.issueStructure.peRatio ?? 'N/A'}x`,
+      ''
+    );
+  }
+  const headers: Record<string, string> = {
+    Title: `Do NOT apply: ${skips.length} IPO(s) closing today`,
+    Priority: 'default',
+    Tags: 'no_entry_sign',
+    Markdown: 'yes',
+  };
+  if (config.ntfyToken) headers['Authorization'] = `Bearer ${config.ntfyToken}`;
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: bodyLines.join('\n').trim(),
+      signal: AbortSignal.timeout(10_000),
+    });
+    return res.ok ? { sent: true } : { sent: false, error: `ntfy responded HTTP ${res.status}` };
+  } catch (err) {
+    return { sent: false, error: err instanceof Error ? err.message : String(err) };
+  }
 }

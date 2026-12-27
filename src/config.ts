@@ -9,6 +9,8 @@ export interface TrackerConfig {
   ipoSegment: 'MAINBOARD' | 'ALL';
   minAlertScore: number;
   alertMode: 'CLOSING_TODAY_ONLY' | 'OPEN_AND_CLOSING' | 'ALL';
+  /** Scheduled runs before this IST time (minutes since midnight) send nothing. Default 14:00. */
+  alertNotBeforeIstMinutes: number;
 }
 
 function sanitizeOptionalString(val: string | undefined, maxLength = 256): string | null {
@@ -40,6 +42,12 @@ export function loadConfig(overrides?: Partial<TrackerConfig>): TrackerConfig {
       ? parsedMinScore
       : 60;
 
+  const gate = /^(\d{1,2}):(\d{2})$/.exec((process.env.ALERT_NOT_BEFORE_IST || '14:00').trim());
+  const alertNotBeforeIstMinutes =
+    gate && Number(gate[1]) < 24 && Number(gate[2]) < 60
+      ? Number(gate[1]) * 60 + Number(gate[2])
+      : 14 * 60;
+
   const rawNtfyServer = sanitizeOptionalString(process.env.NTFY_SERVER, 200) || 'https://ntfy.sh';
   let ntfyServer = 'https://ntfy.sh';
   try {
@@ -66,6 +74,7 @@ export function loadConfig(overrides?: Partial<TrackerConfig>): TrackerConfig {
     ipoSegment,
     minAlertScore,
     alertMode,
+    alertNotBeforeIstMinutes,
     ...overrides,
   };
 }

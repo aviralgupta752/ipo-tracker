@@ -13,6 +13,7 @@ import {
   fetchInvestorGainGMPData,
   InvestorGainGMPRecord,
 } from './investorGainClient.js';
+import { istDateString } from '../utils/date.js';
 
 export function normalizeCompanyName(name: string): string {
   return name
@@ -61,7 +62,7 @@ function resolveIPOStatus(
 export async function fetchAllEnrichedIPOs(
   segmentFilter: 'MAINBOARD' | 'ALL' = 'MAINBOARD'
 ): Promise<EnrichedIPO[]> {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = istDateString();
 
   const [growwList, chittorgarhList, igList] = await Promise.all([
     fetchGrowwIPOLists(),

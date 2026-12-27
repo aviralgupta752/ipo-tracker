@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { EvaluatedIPO } from '../types/ipo.js';
+import { istDateString } from '../utils/date.js';
 
 export interface AlertRecord {
   ipoId: string;
@@ -11,6 +12,10 @@ export interface AlertRecord {
 
 export interface AlertStateFile {
   updatedAt: string;
+  /** IST date (YYYY-MM-DD) of the last "tracker is alive" heartbeat push. */
+  lastHeartbeatDate?: string;
+  /** IST date of the last "do not apply" digest push. */
+  lastSkipDigestDate?: string;
   records: Record<string, AlertRecord>;
 }
 
@@ -44,7 +49,7 @@ export function saveAlertState(state: AlertStateFile, filePath = DEFAULT_STATE_P
 export function shouldAlertForIPO(
   evaluated: EvaluatedIPO,
   state: AlertStateFile,
-  todayStr = new Date().toISOString().slice(0, 10)
+  todayStr = istDateString()
 ): boolean {
   const prev = state.records[evaluated.ipo.id];
   if (!prev) return true;
@@ -75,7 +80,7 @@ export function shouldAlertForIPO(
 export function recordAlertSent(
   evaluatedList: EvaluatedIPO[],
   state: AlertStateFile,
-  todayStr = new Date().toISOString().slice(0, 10)
+  todayStr = istDateString()
 ): void {
   for (const item of evaluatedList) {
     state.records[item.ipo.id] = {

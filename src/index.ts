@@ -1,14 +1,16 @@
 import { evaluateIPO } from './analyzer/scoringEngine.js';
-import { loadConfig } from './config.js';
-import { sendAndroidNtfyAlert } from './notifiers/ntfyNotifier.js';
+import { loadConfig, TrackerConfig } from './config.js';
+import { sendAndroidNtfyAlert, sendNtfyHeartbeat, sendNtfySkipDigest } from './notifiers/ntfyNotifier.js';
 import { fetchAllEnrichedIPOs } from './services/dataAggregator.js';
 import {
+  AlertStateFile,
   loadAlertState,
   recordAlertSent,
   saveAlertState,
   shouldAlertForIPO,
 } from './state/alertStore.js';
 import { EvaluatedIPO } from './types/ipo.js';
+import { istDateString, istMinutesOfDay, istTimeString } from './utils/date.js';
 
 function formatScoreCard(ev: EvaluatedIPO): string {
   const { ipo, lotteryEv } = ev;
@@ -38,21 +40,85 @@ function formatScoreCard(ev: EvaluatedIPO): string {
   return lines.join('\n');
 }
 
+/**
+ * Sends the "tracker is alive" push at most once per IST day (unless forced),
+ * and records it in the state file so the next run that day stays quiet.
+ */
+async function maybeSendHeartbeat(
+  evaluated: EvaluatedIPO[],
+  config: TrackerConfig,
+  state: AlertStateFile,
+  opts: { force: boolean; feedsEmpty: boolean; isTest?: boolean }
+): Promise<void> {
+  const istDate = istDateString();
+  if (!opts.force && state.lastHeartbeatDate === istDate) {
+    console.log(`💤 Heartbeat already sent today (${istDate} IST); skipping.`);
+    return;
+  }
+  const res = await sendNtfyHeartbeat(
+    { istDate, istTime: istTimeString(), evaluated, feedsEmpty: opts.feedsEmpty, isTest: opts.isTest },
+    config
+  );
+  if (res.sent) {
+    console.log(`💓 Heartbeat push sent to topic "${config.ntfyTopic}".`);
+    state.lastHeartbeatDate = istDate;
+    saveAlertState(state);
+  } else {
+    console.error(`❌ Heartbeat push failed: ${res.error}`);
+    process.exitCode = 1;
+  }
+}
+
+/** Sends the "do NOT apply" digest at most once per IST day. Returns true if sent. */
+async function maybeSendSkipDigest(
+  skips: EvaluatedIPO[],
+  config: TrackerConfig,
+  state: AlertStateFile,
+  force: boolean
+): Promise<boolean> {
+  const istDate = istDateString();
+  if (skips.length === 0) return false;
+  if (!force && state.lastSkipDigestDate === istDate) {
+    console.log('💤 Skip digest already sent today; skipping.');
+    return false;
+  }
+  const res = await sendNtfySkipDigest(skips, istTimeString(), config);
+  if (res.sent) {
+    console.log(`🚫 Skip digest sent for ${skips.length} IPO(s).`);
+    state.lastSkipDigestDate = istDate;
+    saveAlertState(state);
+    return true;
+  }
+  console.error(`❌ Skip digest failed: ${res.error}`);
+  return false;
+}
+
 async function main(): Promise<void> {
   const args = new Set(process.argv.slice(2));
   const isDryRun = args.has('--dry-run') || args.has('--scan');
   const forceAll = args.has('--force-alert');
   const includeSme = args.has('--include-sme');
+  const isTestNotify = args.has('--test-notify');
 
   const config = loadConfig(includeSme ? { ipoSegment: 'ALL' } : undefined);
+
+  // Alerts fire from 2:00 PM IST (configurable) so QIB/NII numbers are mostly in.
+  if (!isDryRun && !forceAll && !isTestNotify && istMinutesOfDay() < config.alertNotBeforeIstMinutes) {
+    console.log(`⏳ Before alert window (${istTimeString()} IST < not-before gate); nothing sent.`);
+    return;
+  }
 
   console.log(
     `🔍 Scanning Indian ${config.ipoSegment} IPOs across Groww, Chittorgarh & InvestorGain...`
   );
 
+  const state = loadAlertState();
   const enrichedIPOs = await fetchAllEnrichedIPOs(config.ipoSegment);
   if (enrichedIPOs.length === 0) {
-    console.log('ℹ️ No active or upcoming IPOs found from public feeds.');
+    console.log('⚠️ No IPOs returned from any public feed (sources may be down or blocking the runner).');
+    if (!isDryRun) {
+      await maybeSendHeartbeat([], config, state, { force: forceAll || isTestNotify, feedsEmpty: true });
+    }
     return;
   }
 
@@ -78,15 +144,26 @@ async function main(): Promise<void> {
   }
   console.log('================================================================================\n');
 
-  const state = loadAlertState();
-  const candidatesForAlert = evaluatedList.filter((ev) => {
-    const meetsScore =
-      ev.fundamentalGemScore >= config.minAlertScore ||
-      ev.listingLotteryScore >= config.minAlertScore;
-    const isActionableBuyTier =
-      ev.convictionTier === 'BLOCKBUSTER_LOTTERY_AND_HOLD' ||
+  if (isTestNotify) {
+    await maybeSendHeartbeat(evaluatedList, config, state, { force: true, feedsEmpty: false, isTest: true });
+    return;
+  }
+
+  const passesApplyFilter = (ev: EvaluatedIPO): boolean =>
+    (ev.fundamentalGemScore >= config.minAlertScore ||
+      ev.listingLotteryScore >= config.minAlertScore) &&
+    (ev.convictionTier === 'BLOCKBUSTER_LOTTERY_AND_HOLD' ||
       ev.convictionTier === 'HIGH_CONVICTION_GEM' ||
-      ev.convictionTier === 'PURE_LISTING_LOTTERY';
+      ev.convictionTier === 'PURE_LISTING_LOTTERY');
+
+  // IPOs closing today that fail the filter: told to the user as "do NOT apply".
+  const skipList = evaluatedList.filter(
+    (ev) => ev.ipo.status === 'CLOSING_TODAY' && !passesApplyFilter(ev)
+  );
+
+  const candidatesForAlert = evaluatedList.filter((ev) => {
+    const meetsScore = passesApplyFilter(ev);
+    const isActionableBuyTier = meetsScore;
 
     if (config.alertMode === 'ALL') {
       return isActionableBuyTier && meetsScore;
@@ -113,6 +190,14 @@ async function main(): Promise<void> {
 
   if (candidatesForAlert.length === 0) {
     console.log('✅ No new high-conviction IPO alerts to dispatch right now.');
+    const digestSent = await maybeSendSkipDigest(skipList, config, state, forceAll);
+    if (digestSent) {
+      // The digest already proves the tracker is alive; avoid a second push.
+      state.lastHeartbeatDate = istDateString();
+      saveAlertState(state);
+    } else {
+      await maybeSendHeartbeat(evaluatedList, config, state, { force: forceAll, feedsEmpty: false });
+    }
     return;
   }
 
@@ -127,7 +212,12 @@ async function main(): Promise<void> {
     recordAlertSent(candidatesForAlert, state);
     saveAlertState(state);
   } else {
-    console.log(`ℹ️ Android ntfy push failed: ${ntfyRes.error}`);
+    console.error(`❌ Android ntfy push failed: ${ntfyRes.error ?? 'unknown error'}`);
+    process.exitCode = 1;
+  }
+  await maybeSendSkipDigest(skipList, config, state, forceAll);
+  if (ntfyRes.sent && ntfyRes.error) {
+    console.error(`⚠️ Some ntfy pushes failed: ${ntfyRes.error}`);
   }
 }
 
