@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T11:58:17.625Z",
+  "updatedAt": "2026-12-29T16:42:36.573Z",
   "records": {
     "monomark-engineering-ipo": {
       "ipoId": "monomark-engineering-ipo",
@@ -85,5 +85,6 @@
       "lastTier": "HIGH_CONVICTION_GEM",
       "lastAlertDate": "2026-12-24"
     }
-  }
+  },
+  "lastHeartbeatDate": "2026-12-29"
 }
